@@ -10,11 +10,8 @@ import sunflowers from '../assets/art/sunflowers.jpg';
 import asparagus from '../assets/art/asparagus.jpg';
 
 /**
- * Every image here was checked as public domain / CC0 on the museum's own
- * object page (`source`) before download. Images are trimmed of photo borders.
- *
- * Copyright note: US museums mark works by US law. Picasso stays in UK
- * copyright until the end of 2043, so none of his work is used here.
+ * All public domain / CC0, per each museum's object page (`source`).
+ * No Picasso: still in UK copyright until the end of 2043.
  */
 export interface Artwork {
     image: ImageMetadata;
