@@ -120,17 +120,34 @@ export function pathD(
     return d;
 }
 
-export function captionFor(series: FxSeries | null): string {
-    if (!series)
-        return 'The exchange rate is unavailable right now, so this line is still.';
-    const last = series.values.at(-1)!;
-    const date = new Date(
-        `${series.dates.at(-1)}T12:00:00Z`
-    ).toLocaleDateString('en-GB', {
+/** Height of the drawn curve (before wobble) at x, by linear interpolation. */
+export function curveY(
+    points: ReadonlyArray<readonly [number, number]>,
+    x: number
+) {
+    for (let i = 1; i < points.length; i++) {
+        const [x1, y1] = points[i];
+        if (x1 >= x) {
+            const [x0, y0] = points[i - 1];
+            return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0 || 1);
+        }
+    }
+    return points.at(-1)![1];
+}
+
+/** "£1 = HK$10.00 on 23 Dec 2026" */
+export function rateText(value: number, isoDate: string) {
+    const date = new Date(`${isoDate}T12:00:00Z`).toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
         timeZone: 'UTC'
     });
-    return `£1 = HK$${last.toFixed(2)} on ${date}. The line is the past year.`;
+    return `£1 = HK$${value.toFixed(2)} on ${date}`;
+}
+
+export function captionFor(series: FxSeries | null): string {
+    if (!series)
+        return 'The exchange rate is unavailable right now, so this line is still.';
+    return rateText(series.values.at(-1)!, series.dates.at(-1)!);
 }

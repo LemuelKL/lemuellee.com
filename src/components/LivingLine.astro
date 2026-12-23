@@ -2,6 +2,8 @@
 // The living line: a brush-like stroke shaped by a year of GBP→HKD.
 // Rendered at build time; the browser refreshes the data, draws the line in
 // once, then lets it drift. Restlessness follows recent volatility.
+// Near the line, the caption shows that day's rate (pointer, touch or arrow
+// keys). No tooltip: the caption itself changes, and a small ring marks the day.
 import { fetchFxAtBuild } from '../lib/fx.server';
 import {
     stillSeries,
@@ -20,6 +22,8 @@ const points = toPoints(values, W, H);
 const amp = series ? restlessness(series.values) : 0.15;
 const [lx, ly] = points.at(-1)!;
 const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
+const caption = captionFor(series);
+const last = series ? series.values.length - 1 : 0;
 ---
 
 <figure
@@ -28,7 +32,21 @@ const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
     data-series={JSON.stringify(series)}
 >
     <div class="pr-6 lg:pr-12">
-        <div class="relative">
+        <div
+            class="ll-track relative"
+            data-track
+            {...(series
+                ? {
+                      tabindex: 0,
+                      role: 'slider',
+                      'aria-label': 'Pound to Hong Kong dollar, past year',
+                      'aria-valuemin': 0,
+                      'aria-valuemax': last,
+                      'aria-valuenow': last,
+                      'aria-valuetext': caption
+                  }
+                : {})}
+        >
             <svg
                 viewBox={`0 0 ${W} ${H}`}
                 preserveAspectRatio="none"
@@ -43,10 +61,15 @@ const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
                 ></path>
             </svg>
             <span class="ll-spark" data-spark style={`top:${sparkTop}%`}></span>
+            <span class="ll-mark" data-mark aria-hidden="true"></span>
         </div>
     </div>
-    <figcaption data-caption class="ll-caption">
-        {captionFor(series)}
+    <figcaption
+        data-caption
+        class="ll-caption"
+        aria-hidden={series ? 'true' : undefined}
+    >
+        {caption}
     </figcaption>
 </figure>
 
@@ -57,6 +80,10 @@ const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
         stroke-linecap: round;
         stroke-linejoin: round;
         vector-effect: non-scaling-stroke;
+    }
+    .ll-track {
+        touch-action: pan-y;
+        outline-offset: 8px;
     }
     /* Drawn in once, left to right, by widening a clip. */
     .ll-svg {
@@ -87,6 +114,20 @@ const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
         opacity: 0;
         animation: ll-fade 0.6s ease 2.9s forwards;
     }
+    .ll-mark {
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        margin: -7.5px 0 0 -7.5px;
+        border: 1.5px solid var(--color-paper);
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+    .ll-mark.is-on {
+        opacity: 1;
+    }
     .ll-caption {
         margin-top: 1rem;
         margin-left: auto;
@@ -96,6 +137,7 @@ const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
         font-size: 0.8125rem;
         line-height: 1.5;
         color: var(--color-mist);
+        font-variant-numeric: tabular-nums;
     }
     @media (min-width: 1024px) {
         .ll-caption {
@@ -121,6 +163,9 @@ const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
             clip-path: none;
             opacity: 1;
         }
+        .ll-mark {
+            transition: none;
+        }
     }
 </style>
 
@@ -131,18 +176,24 @@ const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
         toPoints,
         pathD,
         wobble,
+        curveY,
         restlessness,
         captionFor,
+        rateText,
         type FxSeries
     } from '../lib/fx';
 
     const W = 1000;
     const H = 200;
+    /** How close (px) the pointer must be to the line to read it. */
+    const NEAR = 48;
     const root = document.querySelector<HTMLElement>('[data-living-line]');
 
     if (root) {
         const [main, hair, hair2] = root.querySelectorAll('path');
+        const track = root.querySelector<HTMLElement>('[data-track]')!;
         const spark = root.querySelector<HTMLElement>('[data-spark]')!;
+        const mark = root.querySelector<HTMLElement>('[data-mark]')!;
         const caption = root.querySelector<HTMLElement>('[data-caption]')!;
         const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -151,6 +202,19 @@ const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
         let amp = series ? restlessness(series.values) : 0.15;
         let phase = 0;
         let visible = true;
+        /** Index of the day being read, or null for "latest". */
+        let reading: number | null = null;
+
+        const lastIndex = () => (series ? series.values.length - 1 : 0);
+        const xOf = (i: number) => (i / Math.max(1, lastIndex())) * W;
+        const yAt = (x: number) => curveY(points, x) + wobble(x, H, amp, phase);
+
+        const placeMark = () => {
+            if (reading === null) return;
+            const x = xOf(reading);
+            mark.style.left = `${(x / W) * 100}%`;
+            mark.style.top = `${(yAt(x) / H) * 100}%`;
+        };
 
         const draw = () => {
             main.setAttribute('d', pathD(points, H, amp, phase));
@@ -158,7 +222,54 @@ const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
             hair2.setAttribute('d', pathD(points, H, amp, phase, -4));
             const [x, y] = points.at(-1)!;
             spark.style.top = `${((y + wobble(x, H, amp, phase)) / H) * 100}%`;
+            placeMark();
         };
+
+        const show = (i: number | null) => {
+            if (!series) return;
+            reading = i;
+            const at = i ?? lastIndex();
+            const text = rateText(series.values[at], series.dates[at]);
+            caption.textContent = text;
+            track.setAttribute('aria-valuenow', String(at));
+            track.setAttribute('aria-valuetext', text);
+            mark.classList.toggle('is-on', i !== null);
+            placeMark();
+        };
+
+        // Pointer and touch: read the day under the pointer when near the line.
+        track.addEventListener('pointermove', (e) => {
+            if (!series) return;
+            const box = track.getBoundingClientRect();
+            const f = Math.min(
+                1,
+                Math.max(0, (e.clientX - box.left) / box.width)
+            );
+            const lineY = box.top + (yAt(f * W) / H) * box.height;
+            if (Math.abs(e.clientY - lineY) > NEAR) return show(null);
+            show(Math.round(f * lastIndex()));
+        });
+        track.addEventListener('pointerleave', () => show(null));
+
+        // Keyboard: arrows step a day, Page keys a month, Home/End the ends.
+        track.addEventListener('keydown', (e) => {
+            if (!series) return;
+            const at = reading ?? lastIndex();
+            const step: Record<string, number> = {
+                ArrowLeft: -1,
+                ArrowDown: -1,
+                ArrowRight: 1,
+                ArrowUp: 1,
+                PageDown: -21,
+                PageUp: 21,
+                Home: -Infinity,
+                End: Infinity
+            };
+            if (!(e.key in step)) return;
+            e.preventDefault();
+            show(Math.min(lastIndex(), Math.max(0, at + step[e.key])));
+        });
+        track.addEventListener('blur', () => show(null));
 
         // Refresh with the latest rates if the build's copy is stale.
         fetchFx().then((fresh) => {
@@ -166,7 +277,8 @@ const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
             series = fresh;
             points = toPoints(fresh.values, W, H);
             amp = restlessness(fresh.values);
-            caption.textContent = captionFor(fresh);
+            track.setAttribute('aria-valuemax', String(lastIndex()));
+            if (reading === null) caption.textContent = captionFor(fresh);
             draw();
         });
 

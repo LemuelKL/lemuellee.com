@@ -1,0 +1,47 @@
+---
+// A painting hung beside a short note, like a wall label. The painting comes
+// first in source order, so on mobile it reads painting, then note.
+import { Image } from 'astro:assets';
+import type { Artwork } from '../data/art';
+
+interface Props {
+    art: Artwork;
+    note: string;
+    sizes: string;
+    /** Grid placement on large screens, for the painting and the note. */
+    figure: string;
+    text: string;
+}
+
+const { art, note, sizes, figure, text } = Astro.props;
+const widths = [
+    ...[480, 800, 1200].filter((w) => w < art.image.width),
+    art.image.width
+];
+---
+
+<div class="grid grid-cols-1 gap-y-8 lg:grid-cols-12 lg:gap-x-8">
+    <figure class:list={['lg:row-start-1', figure]}>
+        <Image
+            src={art.image}
+            alt=""
+            widths={widths}
+            sizes={sizes}
+            class="block h-auto w-full"
+        />
+        <figcaption class="mt-3 text-[0.8125rem] leading-snug text-stone">
+            {art.artist}, <i>{art.title}</i>, {art.date}.
+            <a class="text-stone" href={art.source}>
+                {art.museum}
+            </a>
+        </figcaption>
+    </figure>
+    <p
+        class:list={[
+            'display text-3xl leading-[1.15] lg:row-start-1 lg:text-4xl',
+            text
+        ]}
+    >
+        {note}
+    </p>
+</div>

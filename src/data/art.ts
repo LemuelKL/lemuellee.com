@@ -3,13 +3,18 @@ import twoPoplars from '../assets/art/two-poplars.jpg';
 import greenCenter from '../assets/art/green-center.jpg';
 import cashEntry from '../assets/art/cash-entry.jpg';
 import darkMountain from '../assets/art/dark-mountain.jpg';
-import cypresses from '../assets/art/cypresses.jpg';
-import wheatfield from '../assets/art/wheatfield.jpg';
-import victoire from '../assets/art/victoire.jpg';
+import rainyDay from '../assets/art/rainy-day.jpg';
+import millinery from '../assets/art/millinery.jpg';
+import philosopher from '../assets/art/philosopher.jpg';
+import aquarium from '../assets/art/aquarium.jpg';
+import saintLazare from '../assets/art/saint-lazare.jpg';
 
 /**
  * Every image here was checked as public domain / CC0 on the museum's own
  * object page (`source`) before download. Images are trimmed of photo borders.
+ *
+ * Copyright note: US museums mark works by US law. Picasso stays in UK
+ * copyright until the end of 2043, so none of his work is used here.
  */
 export interface Artwork {
     image: ImageMetadata;
@@ -23,7 +28,7 @@ export interface Artwork {
 }
 
 const AIC = 'Art Institute of Chicago';
-const MET = 'The Metropolitan Museum of Art';
+const aic = (id: number) => `https://www.artic.edu/artworks/${id}`;
 
 /** Paintings cycled behind the opening, in order. */
 export const openingArt: Artwork[] = [
@@ -33,7 +38,7 @@ export const openingArt: Artwork[] = [
         title: 'Landscape with Two Poplars',
         date: '1912',
         museum: AIC,
-        source: 'https://www.artic.edu/artworks/8980'
+        source: aic(8980)
     },
     {
         image: greenCenter,
@@ -41,7 +46,7 @@ export const openingArt: Artwork[] = [
         title: 'Painting with Green Center',
         date: '1913',
         museum: AIC,
-        source: 'https://www.artic.edu/artworks/8987'
+        source: aic(8987)
     },
     {
         image: cashEntry,
@@ -49,7 +54,7 @@ export const openingArt: Artwork[] = [
         title: 'Landscape No. 3, Cash Entry Mines, New Mexico',
         date: '1920',
         museum: AIC,
-        source: 'https://www.artic.edu/artworks/65937'
+        source: aic(65937)
     },
     {
         image: darkMountain,
@@ -57,33 +62,51 @@ export const openingArt: Artwork[] = [
         title: 'The Dark Mountain',
         date: '1909',
         museum: AIC,
-        source: 'https://www.artic.edu/artworks/65908'
+        source: aic(65908)
     }
 ];
 
-export const cypressesArt: Artwork = {
-    image: cypresses,
-    artist: 'Vincent van Gogh',
-    title: 'Cypresses',
-    date: '1889',
-    museum: MET,
-    source: 'https://www.metmuseum.org/art/collection/search/437980'
+export const rainyDayArt: Artwork = {
+    image: rainyDay,
+    artist: 'Gustave Caillebotte',
+    title: 'Paris Street; Rainy Day',
+    date: '1877',
+    museum: AIC,
+    source: aic(20684)
 };
 
-export const wheatfieldArt: Artwork = {
-    image: wheatfield,
-    artist: 'Vincent van Gogh',
-    title: 'Wheat Field with Cypresses',
-    date: '1889',
-    museum: MET,
-    source: 'https://www.metmuseum.org/art/collection/search/436535'
+export const millineryArt: Artwork = {
+    image: millinery,
+    artist: 'Edgar Degas',
+    title: 'The Millinery Shop',
+    date: '1879–86',
+    museum: AIC,
+    source: aic(14572)
 };
 
-export const victoireArt: Artwork = {
-    image: victoire,
-    artist: 'Paul Cézanne',
-    title: 'Mont Sainte-Victoire',
-    date: 'ca. 1902–6',
-    museum: MET,
-    source: 'https://www.metmuseum.org/art/collection/search/435878'
+export const philosopherArt: Artwork = {
+    image: philosopher,
+    artist: 'Édouard Manet',
+    title: 'Beggar with a Duffle Coat (Philosopher)',
+    date: '1865–67',
+    museum: AIC,
+    source: aic(95183)
+};
+
+export const aquariumArt: Artwork = {
+    image: aquarium,
+    artist: 'Henri Matisse',
+    title: 'Woman before an Aquarium',
+    date: '1921–23',
+    museum: AIC,
+    source: aic(27984)
+};
+
+export const saintLazareArt: Artwork = {
+    image: saintLazare,
+    artist: 'Claude Monet',
+    title: 'Arrival of the Normandy Train, Gare Saint-Lazare',
+    date: '1877',
+    museum: AIC,
+    source: aic(16571)
 };

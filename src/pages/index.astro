@@ -1,10 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Opening from '../components/Opening.astro';
-import Artwork from '../components/Artwork.astro';
-import Story from '../components/Story.astro';
-import { cypressesArt, victoireArt, wheatfieldArt } from '../data/art';
-import { academia, openSource, professional } from '../data/cv';
+import Note from '../components/Note.astro';
+import {
+    rainyDayArt,
+    millineryArt,
+    philosopherArt,
+    aquariumArt,
+    saintLazareArt
+} from '../data/art';
+import { openSource } from '../data/cv';
 
 const years = (t: string) => t.replace(/\s*-\s*/, '–').toLowerCase();
 const H2 = 'display text-5xl leading-none lg:text-6xl';
@@ -17,67 +22,81 @@ const H2_SMALL = 'display text-3xl leading-none lg:text-4xl';
     <main class="px-6 lg:px-12">
         <div class="mx-auto max-w-[84rem]">
             <section
-                id="now"
-                aria-labelledby="now-h"
-                class="grid grid-cols-1 gap-y-12 pt-28 lg:grid-cols-12 lg:gap-x-8 lg:pt-44"
+                id="about"
+                aria-labelledby="about-h"
+                class="grid grid-cols-1 gap-y-10 pt-28 lg:grid-cols-12 lg:gap-x-8 lg:pt-44"
             >
-                <div class="lg:col-span-5 lg:pt-16">
-                    <h2 id="now-h" class={H2}>
-                        now
-                    </h2>
-                    <p class="mt-8 max-w-[38ch] text-lg leading-relaxed text-stone">
-                        [Lemuel to add: two or three things you are curious
-                        about and working on, a sentence each.]
+                <h2 id="about-h" class:list={[H2, 'lg:col-span-4']}>
+                    about
+                </h2>
+                <div class="max-w-[40ch] space-y-6 text-xl leading-relaxed lg:col-span-6 lg:col-start-6 lg:text-[1.375rem]">
+                    <p>
+                        I grew up in Hong Kong and now live in London, where I
+                        work as a technical analyst at a bespoke energy
+                        consultancy. My background is in computer science and
+                        machine learning.
+                    </p>
+                    <p>
+                        I speak English, Cantonese and Mandarin, and write
+                        Python, TypeScript and C++, building for the web in
+                        Svelte. I play Counter-Strike.
                     </p>
                 </div>
-                <Artwork
-                    art={cypressesArt}
-                    sizes="(min-width: 1024px) 36vw, 100vw"
-                    class="lg:col-span-5 lg:col-start-8"
+            </section>
+
+            <section
+                aria-label="Notes"
+                class="flex flex-col gap-y-28 pt-32 lg:gap-y-48 lg:pt-52"
+            >
+                <Note
+                    art={rainyDayArt}
+                    note="Shoes worth resoling."
+                    sizes="(min-width: 1024px) 54vw, 100vw"
+                    figure="lg:col-span-7"
+                    text="lg:col-span-4 lg:col-start-9 lg:self-center"
+                />
+                <Note
+                    art={millineryArt}
+                    note="Wool, linen, cotton, silk."
+                    sizes="(min-width: 1024px) 38vw, 100vw"
+                    figure="lg:col-span-5 lg:col-start-7"
+                    text="lg:col-span-4 lg:col-start-2 lg:self-end"
+                />
+                <Note
+                    art={philosopherArt}
+                    note="A is A."
+                    sizes="(min-width: 1024px) 30vw, 100vw"
+                    figure="lg:col-span-4 lg:col-start-4"
+                    text="lg:col-span-3 lg:col-start-9 lg:self-start lg:pt-24"
+                />
+                <Note
+                    art={aquariumArt}
+                    note="Colour, then line."
+                    sizes="(min-width: 1024px) 46vw, 100vw"
+                    figure="lg:col-span-6"
+                    text="lg:col-span-4 lg:col-start-8 lg:self-center"
+                />
+                <Note
+                    art={saintLazareArt}
+                    note="Value for value."
+                    sizes="(min-width: 1024px) 54vw, 100vw"
+                    figure="lg:col-span-7 lg:col-start-6"
+                    text="lg:col-span-3 lg:col-start-2 lg:self-end"
                 />
             </section>
 
-            <section id="work" aria-labelledby="work-h" class="pt-32 lg:pt-52">
-                <h2 id="work-h" class={H2}>
-                    selected work
+            <section
+                id="now"
+                aria-labelledby="now-h"
+                class="grid grid-cols-1 gap-y-8 pt-32 lg:grid-cols-12 lg:gap-x-8 lg:pt-52"
+            >
+                <h2 id="now-h" class:list={[H2, 'lg:col-span-4']}>
+                    now
                 </h2>
-
-                <div class="mt-14 grid grid-cols-1 gap-y-24 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-40">
-                    <Artwork
-                        art={victoireArt}
-                        sizes="(min-width: 1024px) 62vw, 100vw"
-                        class="lg:col-span-8"
-                    />
-                    <Story
-                        class="lg:col-span-4 lg:self-end"
-                        context="Timera Energy, 2025–present"
-                        question={null}
-                        did="I developed an LNG portfolio optimisation model end to end; its clients cover more than 25% of global physical cargo volumes. I also built the data, modelling and cloud compute infrastructure behind scalable stochastic valuation and market analytics."
-                        learned={null}
-                    />
-
-                    <!-- Image first in source so mobile reads image, then story. -->
-                    <Artwork
-                        art={wheatfieldArt}
-                        sizes="(min-width: 1024px) 46vw, 100vw"
-                        class="lg:col-span-6 lg:col-start-7 lg:row-start-2"
-                    />
-                    <Story
-                        class="lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:self-center"
-                        context="Zendo Energy, 2025"
-                        question={null}
-                        did="I built forecasting and clustering models for data-centre energy demand, to manage tariff risk, carbon intensity and capacity planning."
-                        learned={null}
-                    />
-
-                    <Story
-                        class="lg:col-span-6 lg:col-start-3"
-                        context="BEng thesis, The University of Hong Kong, 2024"
-                        question={null}
-                        did="I modelled cross-border electricity trading with spatial-temporal graph neural networks: graph attention networks, STGCN and Transformers."
-                        learned={null}
-                    />
-                </div>
+                <p class="max-w-[40ch] text-xl leading-relaxed text-stone lg:col-span-6 lg:col-start-6">
+                    [Lemuel to add: two or three things you are curious about
+                    and working on, a sentence each.]
+                </p>
             </section>
 
             <section
@@ -115,48 +134,6 @@ const H2_SMALL = 'display text-3xl leading-none lg:text-4xl';
                     </p>
                 </div>
             </section>
-
-            <section
-                id="background"
-                aria-labelledby="bg-h"
-                class="grid grid-cols-1 gap-y-12 pt-28 lg:grid-cols-12 lg:gap-x-8 lg:pt-44"
-            >
-                <h2 id="bg-h" class:list={[H2_SMALL, 'lg:col-span-12']}>
-                    background
-                </h2>
-                {[
-                    // Brief by design: the full history is on /cv; all entries stay in data/cv.ts.
-                    { label: 'Experience', items: professional.slice(0, 3) },
-                    { label: 'Education', items: academia.slice(0, 2) }
-                ].map(({ label, items }, i) => (
-                    <div
-                        class:list={[
-                            'lg:col-span-5',
-                            { 'lg:col-start-8': i === 1 }
-                        ]}
-                    >
-                        <h3 class="text-[0.8125rem] font-semibold">{label}</h3>
-                        <ul class="mt-3">
-                            {items.map((e) => (
-                                <li class="grid grid-cols-[1fr_auto] gap-x-6 border-t border-rule py-3">
-                                    <span>
-                                        {e.title}
-                                        <span class="block text-[0.9375rem] text-stone">
-                                            {e.organisation}
-                                        </span>
-                                    </span>
-                                    <span class="text-[0.9375rem] text-stone tabular-nums">
-                                        {years(e.time)}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                ))}
-                <p class="lg:col-span-12">
-                    <a href="/cv">Read the full CV</a>
-                </p>
-            </section>
         </div>
     </main>
 
@@ -175,6 +152,9 @@ const H2_SMALL = 'display text-3xl leading-none lg:text-4xl';
                     href="https://www.linkedin.com/in/lemuelkl/"
                 >
                     LinkedIn
+                </a>
+                <a class="text-stone" href="/cv">
+                    CV
                 </a>
                 <a
                     class="text-stone"
