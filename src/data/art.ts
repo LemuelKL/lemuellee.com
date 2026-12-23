@@ -3,11 +3,11 @@ import twoPoplars from '../assets/art/two-poplars.jpg';
 import greenCenter from '../assets/art/green-center.jpg';
 import cashEntry from '../assets/art/cash-entry.jpg';
 import darkMountain from '../assets/art/dark-mountain.jpg';
-import rainyDay from '../assets/art/rainy-day.jpg';
+import shoes from '../assets/art/shoes.jpg';
 import millinery from '../assets/art/millinery.jpg';
-import philosopher from '../assets/art/philosopher.jpg';
-import aquarium from '../assets/art/aquarium.jpg';
-import saintLazare from '../assets/art/saint-lazare.jpg';
+import apples from '../assets/art/apples.jpg';
+import grandeJatte from '../assets/art/grande-jatte.jpg';
+import appleSeller from '../assets/art/apple-seller.jpg';
 
 /**
  * Every image here was checked as public domain / CC0 on the museum's own
@@ -66,15 +66,6 @@ export const openingArt: Artwork[] = [
     }
 ];
 
-export const rainyDayArt: Artwork = {
-    image: rainyDay,
-    artist: 'Gustave Caillebotte',
-    title: 'Paris Street; Rainy Day',
-    date: '1877',
-    museum: AIC,
-    source: aic(20684)
-};
-
 export const millineryArt: Artwork = {
     image: millinery,
     artist: 'Edgar Degas',
@@ -84,29 +75,42 @@ export const millineryArt: Artwork = {
     source: aic(14572)
 };
 
-export const philosopherArt: Artwork = {
-    image: philosopher,
-    artist: 'Édouard Manet',
-    title: 'Beggar with a Duffle Coat (Philosopher)',
-    date: '1865–67',
-    museum: AIC,
-    source: aic(95183)
+const MET = 'The Metropolitan Museum of Art';
+const met = (id: number) =>
+    `https://www.metmuseum.org/art/collection/search/${id}`;
+
+export const shoesArt: Artwork = {
+    image: shoes,
+    artist: 'Vincent van Gogh',
+    title: 'Shoes',
+    date: '1888',
+    museum: MET,
+    source: met(436533)
 };
 
-export const aquariumArt: Artwork = {
-    image: aquarium,
-    artist: 'Henri Matisse',
-    title: 'Woman before an Aquarium',
-    date: '1921–23',
-    museum: AIC,
-    source: aic(27984)
+export const applesArt: Artwork = {
+    image: apples,
+    artist: 'Paul Cézanne',
+    title: 'Apples',
+    date: '1878–79',
+    museum: MET,
+    source: met(435866)
 };
 
-export const saintLazareArt: Artwork = {
-    image: saintLazare,
-    artist: 'Claude Monet',
-    title: 'Arrival of the Normandy Train, Gare Saint-Lazare',
-    date: '1877',
-    museum: AIC,
-    source: aic(16571)
+export const grandeJatteArt: Artwork = {
+    image: grandeJatte,
+    artist: 'Georges Seurat',
+    title: 'Study for “A Sunday on La Grande Jatte”',
+    date: '1884',
+    museum: MET,
+    source: met(437658)
+};
+
+export const appleSellerArt: Artwork = {
+    image: appleSeller,
+    artist: 'Pierre-Auguste Renoir',
+    title: 'The Apple Seller',
+    date: 'c. 1890',
+    museum: 'Cleveland Museum of Art',
+    source: 'https://www.clevelandart.org/art/1958.47'
 };
