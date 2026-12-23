@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+/* Tailwind is already loaded globally via BaseHead; only CV overrides here. */
 
 @layer base {
     .page-cv {
@@ -8,6 +8,7 @@
 
 /* Experience item separator */
 /* 12px is half of TW's 6 */
+/* To re-enable, add `@reference 'tailwindcss';` at the top of this file for @apply. */
 /* .cv-experience-item {
     @apply relative after:absolute after:left-0 after:bottom-[-12px] after:w-full after:h-[1px] after:bg-gray-200;
 } */

@@ -11,9 +11,7 @@ const links = [
 
 <header class="grid grid-cols-6 lg:grid-cols-12 gap-3 lg:gap-6 pt-16 pb-12">
     <div class="col-span-6 lg:col-span-8">
-        <h1
-            class="text-5xl lg:text-7xl leading-[0.95] tracking-tight text-heading"
-        >
+        <h1 class="text-5xl lg:text-7xl leading-[0.95] tracking-tight text-heading">
             formal optimal rational logical canonical structural methodical
             minimal original fundamental universal practical intentional
         </h1>
@@ -24,17 +22,15 @@ const links = [
         </p>
     </div>
     <nav class="col-span-6 lg:col-span-4 lg:pt-1">
-        {
-            links.map((link, index) => (
-                <a
-                    href={link.href}
-                    target={link.href.startsWith('/') ? undefined : '_blank'}
-                    class="flex items-center justify-between py-3 text-sm"
-                >
-                    <span>{link.label}</span>
-                    <Linksvg class="max-h-5 aspect-square" />
-                </a>
-            ))
-        }
+        {links.map((link) => (
+            <a
+                href={link.href}
+                target={link.href.startsWith('/') ? undefined : '_blank'}
+                class="flex items-center justify-between py-3 text-sm"
+            >
+                <span>{link.label}</span>
+                <Linksvg class="max-h-5 aspect-square" />
+            </a>
+        ))}
     </nav>
 </header>

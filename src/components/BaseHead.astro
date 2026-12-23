@@ -1,63 +1,41 @@
 ---
-import '../styles/global.css'
+import '../styles/global.css';
+
+interface Props {
+    title?: string;
+    description?: string;
+}
+
+const { title = 'Lemuel Lee', description = 'Website of Lemuel Lee.' } =
+    Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<!-- Basic Meta Tags -->
-<title>Lemuel Lee</title>
-<meta name="description" content="Website of Lemuel Lee." />
-<meta name="keywords" content="Computer Science, London, Hong Kong" />
+<title>{title}</title>
+<meta name="description" content={description} />
 <meta name="author" content="Lemuel Lee" />
+<link rel="canonical" href={canonicalURL} />
 
 <!-- Favicons -->
 <link rel="icon" href="/favicon.ico" sizes="any" />
-<!-- <link rel="icon" href="/icon.svg" type="image/svg+xml" /> -->
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="/site.webmanifest" />
+<meta name="theme-color" content="#ffffff" />
 
-<!-- Favicon for IE -->
-<link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
-
-<!-- Favicons for different sizes -->
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
-
-<!-- Open Graph / Facebook -->
+<!-- Open Graph / Twitter -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content="https://lemuellee.com/" />
-<meta property="og:title" content="Lemuel Lee" />
-<meta property="og:description" content="Website of Lemuel Lee." />
-<meta property="og:image" content="https://lemuellee.com/path/to/image.jpg" />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
 
-<!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content="https://lemuellee.com/" />
-<meta property="twitter:title" content="Lemuel Lee" />
-<meta property="twitter:description" content="Website of Lemuel Lee." />
-<meta
-    property="twitter:image"
-    content="https://lemuellee.com/path/to/image.jpg"
-/>
-
-<!-- Canonical URL -->
-<link rel="canonical" href="https://lemuellee.com/" />
-
-<!-- Additional SEO -->
-<meta name="robots" content="index, follow" />
-<meta name="googlebot" content="index, follow" />
-
-<!-- Apple Touch Icon (already included in favicons, but keeping for backwards compatibility) -->
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-
-<!-- Theme Color for Mobile Browsers -->
-<meta name="theme-color" content="#000000" />
-
-<!-- For IE -->
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-
-<!-- HTML in your document's head -->
 <link rel="preconnect" href="https://rsms.me/" />
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />

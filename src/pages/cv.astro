@@ -36,11 +36,12 @@ const repos = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout
+    title="CV · Lemuel Lee"
+    description="Curriculum vitae of Lemuel Lee."
+>
     <!-- Force black and white for best printing -->
-    <div
-        class="bg-white text-black w-[210mm] h-[297mm] mx-auto flex flex-col border p-[1.27cm] gap-6 page-cv"
-    >
+    <div class="bg-white text-black w-[210mm] h-[297mm] mx-auto flex flex-col border p-[1.27cm] gap-6 page-cv">
         <!-- Header  -->
         <div class="grid grid-cols-3 gap-6">
             <div class="flex flex-col col-span-3">
@@ -51,18 +52,24 @@ const repos = [
                 <a
                     class="font-light text-xs"
                     href="https://linkedin.com/in/lemuelkl"
-                    target="_blank">linkedin.com/in/lemuelkl</a
+                    target="_blank"
                 >
+                    linkedin.com/in/lemuelkl
+                </a>
                 <a
                     class="font-light text-xs"
                     href="https://github.com/lemuelkl"
-                    target="_blank">github.com/lemuelkl</a
+                    target="_blank"
                 >
+                    github.com/lemuelkl
+                </a>
                 <a
                     class="font-light text-xs"
                     href="https://lemuellee.com"
-                    target="_blank">lemuellee.com</a
+                    target="_blank"
                 >
+                    lemuellee.com
+                </a>
             </div>
             <div class="text-xs">
                 International quantitative experience in energy markets and
@@ -70,9 +77,7 @@ const repos = [
             </div>
         </div>
         <!-- Experience -->
-        <div
-            class="w-full mt-3 text-accent font-semibold uppercase tracking-[0.15em]"
-        >
+        <div class="w-full mt-3 text-accent font-semibold uppercase tracking-[0.15em]">
             Experience
         </div>
         <div class="flex flex-col gap-9">
@@ -226,13 +231,9 @@ const repos = [
             </div>
         </div>
     </div>
-    <div
-        class="bg-white text-black w-[210mm] h-[297mm] mx-auto flex flex-col border p-[1.27cm] gap-6 page-cv"
-    >
+    <div class="bg-white text-black w-[210mm] h-[297mm] mx-auto flex flex-col border p-[1.27cm] gap-6 page-cv">
         <!-- Education -->
-        <div
-            class="text-accent font-semibold uppercase tracking-[0.15em] w-full mt-3"
-        >
+        <div class="text-accent font-semibold uppercase tracking-[0.15em] w-full mt-3">
             Education
         </div>
         <div class="flex flex-col gap-9">
@@ -247,7 +248,8 @@ const repos = [
                         MSc Environmental Data Science and Machine Learning
                     </div>
                     <div class="text-xs mt-3">
-                        Industry thesis: Decarbonising Computing Power<br />
+                        Industry thesis: Decarbonising Computing Power
+                        <br />
                     </div>
                 </div>
             </div>
@@ -262,14 +264,17 @@ const repos = [
                         BEng Computer Science, spc. AI & Robotics
                     </div>
                     <div class="text-xs mt-3">
-                        Minor in Sustaining Cities, Cultures, and the Earth<br
-                        />
-                        Thesis: Deep Graph Learning on Corss-border Electricity Trading<br
-                        />
+                        Minor in Sustaining Cities, Cultures, and the Earth
+                        <br />
+                        Thesis: Deep Graph Learning on Cross-border Electricity
+                        Trading
+                        <br />
                         <span class="pl-0 block mt-3">
                             Faculty Peer Mentor for first-year engineering
-                            students<br />
-                            Staff-Student Consultative Committee student representative
+                            students
+                            <br />
+                            Staff-Student Consultative Committee student
+                            representative
                         </span>
                     </div>
                 </div>
@@ -284,7 +289,8 @@ const repos = [
                     <div class="text-sm font-semibold">Academic Exchange</div>
                     <div class="text-xs mt-3">
                         Fully funded by HKU Worldwide Undergraduate Student
-                        Exchange Scholarships<br />
+                        Exchange Scholarships
+                        <br />
                     </div>
                 </div>
             </div>
@@ -317,20 +323,18 @@ const repos = [
         </div>
         <!-- Open Source Contributions -->
         <div class="flex flex-col text-xs">
-            {
-                repos.map((repo) => (
-                    <div class="grid grid-cols-8 mb-3">
-                        <a
-                            class="col-span-4"
-                            href={`https://github.com/${repo.owner}/${repo.name}`}
-                            target="_blank"
-                        >
-                            {repo.owner}/{repo.name}
-                        </a>
-                        <div class="col-span-4">{repo.description || ''}</div>
-                    </div>
-                ))
-            }
+            {repos.map((repo) => (
+                <div class="grid grid-cols-8 mb-3">
+                    <a
+                        class="col-span-4"
+                        href={`https://github.com/${repo.owner}/${repo.name}`}
+                        target="_blank"
+                    >
+                        {repo.owner}/{repo.name}
+                    </a>
+                    <div class="col-span-4">{repo.description || ''}</div>
+                </div>
+            ))}
         </div>
         <!-- Competitions -->
         <div class="w-full flex justify-between mt-3">
@@ -339,13 +343,15 @@ const repos = [
             </div>
         </div>
         <div class="grid grid-cols-2 text-xs gap-y-6">
-            <span
-                >Jane Street Capital<br />Electronic Trading Challenge, 2nd</span
-            >
-            <span
-                >Built a high-frequency Python trading bot using order book
-                analysis and mean reversion strategies</span
-            >
+            <span>
+                Jane Street Capital
+                <br />
+                Electronic Trading Challenge, 2nd
+            </span>
+            <span>
+                Built a high-frequency Python trading bot using order book
+                analysis and mean reversion strategies
+            </span>
 
             <!-- <span>Jane Street Capital<br />Estimathon</span>
             <span
@@ -353,17 +359,23 @@ const repos = [
                 thinking</span
             > -->
 
-            <span>Algogene<br /> Algo Crypto Trading Challenge, Finalist</span>
-            <span
-                >Top bracket performer in a 5Y backtest & 3M live test with
-                statistical strategy under the random-walk model</span
-            >
+            <span>
+                Algogene
+                <br /> Algo Crypto Trading Challenge, Finalist
+            </span>
+            <span>
+                Top bracket performer in a 5Y backtest & 3M live test with
+                statistical strategy under the random-walk model
+            </span>
 
-            <span>J.P. Morgan<br /> Code For Good</span>
-            <span
-                >Developed and pitched a job-shadowing web app for Junior
-                Achievement Hong Kong</span
-            >
+            <span>
+                J.P. Morgan
+                <br /> Code For Good
+            </span>
+            <span>
+                Developed and pitched a job-shadowing web app for Junior
+                Achievement Hong Kong
+            </span>
 
             <!-- <span>Morgan Stanley<br /> Scrum Master Competition, Winner</span>
             <span
@@ -379,23 +391,23 @@ const repos = [
                 shell, file-system, networking, and users</span
             > -->
 
-            <span
-                >City University of Hong Kong<br /> Mini Robotic Car Competition,
-                2nd</span
-            >
-            <span
-                >Designed, 3D-printed, soldered an Arduino robotic car, and
-                coded an Android app for remote control via Bluetooth LE</span
-            >
+            <span>
+                City University of Hong Kong
+                <br /> Mini Robotic Car Competition, 2nd
+            </span>
+            <span>
+                Designed, 3D-printed, soldered an Arduino robotic car, and coded
+                an Android app for remote control via Bluetooth LE
+            </span>
 
-            <span
-                >TiG (ASUS sponsored)<br /> Hong Kong CS 1.6 Retro LAN Showmatch 2023,
-                Invitee</span
-            >
-            <span
-                >Competed in a round-robin 5v5 CS 1.6 showmatch with
-                professional players and streamers</span
-            >
+            <span>
+                TiG (ASUS sponsored)
+                <br /> Hong Kong CS 1.6 Retro LAN Showmatch 2023, Invitee
+            </span>
+            <span>
+                Competed in a round-robin 5v5 CS 1.6 showmatch with professional
+                players and streamers
+            </span>
         </div>
 
         <!-- Coursework -->
@@ -405,7 +417,7 @@ const repos = [
         <div class="grid grid-cols-2 text-xs gap-y-3">
             <div>Final-year undergraduate thesis project</div>
             <div>
-                Corss-border electricity trading modelling with spatial-temporal
+                Cross-border electricity trading modelling with spatial-temporal
                 graph NNs: GATs, STGCN, and Transformer
             </div>
             <div>Computational Mathematics</div>
