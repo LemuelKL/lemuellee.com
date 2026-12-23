@@ -4,6 +4,12 @@
     .page-cv {
         --color-accent: #03045e;
     }
+
+    /* Plain black links for print; utilities like `underline` still apply. */
+    .page-cv a {
+        color: inherit;
+        text-decoration-line: none;
+    }
 }
 
 /* Experience item separator */

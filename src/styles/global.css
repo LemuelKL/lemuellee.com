@@ -1,86 +1,80 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/instrument-sans/index.css';
 @import 'tailwindcss';
 
+/* Quiet Gallery: a quiet museum page; the paintings bring the colour. */
 @theme {
-    /* ------------------------------------------------------------------
-     * Palette — black, white, greys, one restrained accent
-     * ------------------------------------------------------------------ */
-    --color-primary: #111111;
-    --color-secondary: #5c5c5c;
-    --color-accent: #c0331e; /* Swiss red, used only for interaction/emphasis */
+    --color-paper: #fafaf7;
+    --color-ink: #1c1f22; /* 15.8:1 on paper */
+    --color-stone: #6b7075; /* captions, 4.8:1 on paper */
+    --color-dusk: #2c4a7c; /* links, 8.5:1 on paper */
+    --color-night: #1f3350; /* opening field only */
+    --color-mist: #c9d6df; /* small text on night, 8.6:1 */
+    --color-star: #e9c46a; /* the spark at the end of the line, only */
+    --color-rule: #e2e2dc;
 
-    --color-background: #ffffff;
-    --color-surface: #ffffff;
-    --color-surface-alt: #f2f2f2;
+    /* Used by the CV page (it overrides accent locally). */
+    --color-accent: var(--color-dusk);
+    --color-primary: var(--color-ink);
+    --color-secondary: var(--color-paper);
 
-    --color-text: #111111;
-    --color-muted: #6b6b6b;
-    --color-heading: #111111;
-    --color-inverse: #ffffff;
-
-    --color-border: #d9d9d9;
-    --color-border-strong: #111111;
-
-    --color-success: #2f5d3a;
-    --color-warning: #c3922e;
-    --color-danger: #9a3d3d;
-    --color-info: #365e7d;
-
-    /* ------------------------------------------------------------------
-     * Typography
-     * ------------------------------------------------------------------ */
-    --font-sans: 'InterVariable', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
-    --font-serif: 'Instrument Serif', serif;
-
-    /* ------------------------------------------------------------------
-     * Motion — kept subtle: colour and opacity only
-     * ------------------------------------------------------------------ */
-    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-    --duration-fast: 150ms;
-    --duration-normal: 250ms;
-    --duration-slow: 400ms;
+    --font-display: 'Fraunces Variable', Georgia, serif;
+    --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
 }
 
-:root {
-    font-feature-settings:
-        'liga' 1,
-        'calt' 1,
-        'dlig' 1,
-        'ss07' 1,
-        'ss08' 1,
-        'zero' 1,
-        'tnum' 1,
-        'cv03' 1,
-        'cv04' 1,
-        'cv01' 1,
-        'cv09' 1,
-        'cv02' 1;
-
-    font-family: InterVariable, sans-serif;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text);
-    background-color: var(--color-background);
-}
-
-@supports (font-variation-settings: normal) {
+@layer base {
     :root {
-        font-family: InterVariable, sans-serif;
+        color: var(--color-ink);
+        background-color: var(--color-paper);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+        color: var(--color-dusk);
+        text-decoration-line: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+        text-decoration-color: color-mix(
+            in srgb,
+            currentColor 35%,
+            transparent
+        );
+    }
+
+    a:hover {
+        text-decoration-color: currentColor;
+    }
+
+    :focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+
+    ::selection {
+        background: var(--color-night);
+        color: var(--color-paper);
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
     }
 }
 
-a {
-    color: inherit;
-    text-decoration: none;
-    transition: color var(--duration-fast) var(--ease-standard);
-}
-
-a:hover {
-    color: var(--color-accent);
-}
-
-::selection {
-    background: var(--color-accent);
-    color: var(--color-inverse);
+/* Fraunces at display size: light, soft, large optical size. */
+@utility display {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-variation-settings:
+        'opsz' 144,
+        'SOFT' 100;
+    letter-spacing: -0.015em;
 }

@@ -1,0 +1,189 @@
+---
+// Full-screen opening: four public-domain paintings cross-fade slowly behind
+// the living line and the name. One button pauses all motion on the page.
+import { Image } from 'astro:assets';
+import { openingArt } from '../data/art';
+import LivingLine from './LivingLine.astro';
+
+const links = [
+    { label: 'Work', href: '#work' },
+    { label: 'Writing', href: '#writing' },
+    { label: 'CV', href: '/cv' },
+    { label: 'Email', href: 'mailto:lemuellee.kl@gmail.com' }
+];
+
+const widthsFor = (w: number) => [...[960, 1440, 1920].filter((x) => x < w), w];
+---
+
+<header
+    class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-night text-paper"
+    data-opening
+>
+    <div class="absolute inset-0 -z-10" aria-hidden="true">
+        {openingArt.map((art, i) => (
+            <Image
+                src={art.image}
+                alt=""
+                widths={widthsFor(art.image.width)}
+                sizes="100vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'auto'}
+                class:list={['opening-art', { 'is-active': i === 0 }]}
+                style={art.focus ? `object-position:${art.focus}` : undefined}
+                data-art
+            />
+        ))}
+        <div class="absolute inset-0 bg-night/55"></div>
+    </div>
+
+    <div class="flex flex-col-reverse gap-4 px-6 pt-5 text-[0.8125rem] sm:flex-row sm:items-start sm:justify-between sm:gap-8 lg:px-12 lg:pt-8">
+        <div class="max-w-[40ch]">
+            <div class="grid">
+                {openingArt.map((art, i) => (
+                    <p
+                        class:list={['credit', { 'is-active': i === 0 }]}
+                        data-credit
+                    >
+                        {art.artist}, <i>{art.title}</i>, {art.date}.{' '}
+                        <a href={art.source}>{art.museum}</a>
+                    </p>
+                ))}
+            </div>
+            <button
+                type="button"
+                class="motion-toggle mt-2"
+                aria-pressed="false"
+                data-motion-toggle
+            >
+                Pause motion
+            </button>
+        </div>
+        <nav aria-label="Main">
+            <ul class="flex gap-5 lg:gap-8">
+                {links.map((l) => (
+                    <li>
+                        <a class="nav-link" href={l.href}>
+                            {l.label}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    </div>
+
+    <div class="mt-[9vh] px-0 lg:mt-[11vh]">
+        <LivingLine />
+    </div>
+
+    <div class="mt-auto flex flex-col gap-5 px-6 pb-8 pt-12 lg:flex-row lg:items-end lg:justify-between lg:px-12 lg:pb-12">
+        <h1 class="name">lemuel lee</h1>
+        <p class="max-w-[22ch] text-lg leading-snug lg:pb-5">
+            Technical analyst at Timera Energy, London.
+        </p>
+    </div>
+</header>
+
+<style>
+    .opening-art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 2.4s ease;
+    }
+    .opening-art.is-active {
+        opacity: 1;
+    }
+    .credit {
+        grid-area: 1 / 1;
+        opacity: 0;
+        transition: opacity 1.2s ease;
+        visibility: hidden;
+    }
+    .credit.is-active {
+        opacity: 1;
+        visibility: visible;
+    }
+    .credit a,
+    .nav-link,
+    .motion-toggle {
+        color: inherit;
+        text-decoration-color: color-mix(
+            in srgb,
+            currentColor 45%,
+            transparent
+        );
+    }
+    .nav-link {
+        text-decoration-line: none;
+    }
+    .nav-link:hover {
+        text-decoration-line: underline;
+    }
+    .motion-toggle {
+        cursor: pointer;
+        text-decoration-line: underline;
+        text-underline-offset: 0.2em;
+        opacity: 0.85;
+    }
+    .name {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-weight: 300;
+        font-variation-settings:
+            'opsz' 144,
+            'SOFT' 100;
+        font-size: clamp(4.75rem, 15vw, 14rem);
+        line-height: 0.82;
+        letter-spacing: -0.02em;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .opening-art,
+        .credit {
+            transition: none;
+        }
+        .motion-toggle {
+            display: none;
+        }
+    }
+</style>
+
+<script>
+    const root = document.querySelector<HTMLElement>('[data-opening]');
+    if (root) {
+        const html = document.documentElement;
+        const arts = [...root.querySelectorAll<HTMLElement>('[data-art]')];
+        const credits = [
+            ...root.querySelectorAll<HTMLElement>('[data-credit]')
+        ];
+        const toggle = root.querySelector<HTMLButtonElement>(
+            '[data-motion-toggle]'
+        )!;
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+        let current = 0;
+
+        setInterval(() => {
+            if (
+                reduce.matches ||
+                document.hidden ||
+                html.dataset.motion === 'paused'
+            )
+                return;
+            arts[current].classList.remove('is-active');
+            credits[current].classList.remove('is-active');
+            current = (current + 1) % arts.length;
+            arts[current].classList.add('is-active');
+            credits[current].classList.add('is-active');
+        }, 9000);
+
+        toggle.addEventListener('click', () => {
+            const pause = html.dataset.motion !== 'paused';
+            if (pause) html.dataset.motion = 'paused';
+            else delete html.dataset.motion;
+            toggle.setAttribute('aria-pressed', String(pause));
+            toggle.textContent = pause ? 'Play motion' : 'Pause motion';
+        });
+    }
+</script>

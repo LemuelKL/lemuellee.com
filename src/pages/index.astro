@@ -1,34 +1,188 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import CV from '../components/CV.astro';
-import LL from '../images/IMG_0018.jpg';
-import { Image } from 'astro:assets';
+import Opening from '../components/Opening.astro';
+import Artwork from '../components/Artwork.astro';
+import Story from '../components/Story.astro';
+import { cypressesArt, victoireArt, wheatfieldArt } from '../data/art';
+import { academia, openSource, professional } from '../data/cv';
+
+const years = (t: string) => t.replace(/\s*-\s*/, '–').toLowerCase();
+const H2 = 'display text-5xl leading-none lg:text-6xl';
+const H2_SMALL = 'display text-3xl leading-none lg:text-4xl';
 ---
 
 <BaseLayout>
-    <div class="flex flex-col">
-        <Hero />
-        <div class="grid grid-cols-4 mb-32 font-serif italic">
-            <div class="text-9xl">lemuellee</div>
-            <Image
-                src={LL}
-                alt="Lemuel Lee headshot"
-                class="lg:col-start-3 col-start-4 row-span-3"
-            />
+    <Opening />
+
+    <main class="px-6 lg:px-12">
+        <div class="mx-auto max-w-[84rem]">
+            <section
+                id="now"
+                aria-labelledby="now-h"
+                class="grid grid-cols-1 gap-y-12 pt-28 lg:grid-cols-12 lg:gap-x-8 lg:pt-44"
+            >
+                <div class="lg:col-span-5 lg:pt-16">
+                    <h2 id="now-h" class={H2}>
+                        now
+                    </h2>
+                    <p class="mt-8 max-w-[38ch] text-lg leading-relaxed text-stone">
+                        [Lemuel to add: two or three things you are curious
+                        about and working on, a sentence each.]
+                    </p>
+                </div>
+                <Artwork
+                    art={cypressesArt}
+                    sizes="(min-width: 1024px) 36vw, 100vw"
+                    class="lg:col-span-5 lg:col-start-8"
+                />
+            </section>
+
+            <section id="work" aria-labelledby="work-h" class="pt-32 lg:pt-52">
+                <h2 id="work-h" class={H2}>
+                    selected work
+                </h2>
+
+                <div class="mt-14 grid grid-cols-1 gap-y-24 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-40">
+                    <Artwork
+                        art={victoireArt}
+                        sizes="(min-width: 1024px) 62vw, 100vw"
+                        class="lg:col-span-8"
+                    />
+                    <Story
+                        class="lg:col-span-4 lg:self-end"
+                        context="Timera Energy, 2025–present"
+                        question={null}
+                        did="I developed an LNG portfolio optimisation model end to end; its clients cover more than 25% of global physical cargo volumes. I also built the data, modelling and cloud compute infrastructure behind scalable stochastic valuation and market analytics."
+                        learned={null}
+                    />
+
+                    <!-- Image first in source so mobile reads image, then story. -->
+                    <Artwork
+                        art={wheatfieldArt}
+                        sizes="(min-width: 1024px) 46vw, 100vw"
+                        class="lg:col-span-6 lg:col-start-7 lg:row-start-2"
+                    />
+                    <Story
+                        class="lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:self-center"
+                        context="Zendo Energy, 2025"
+                        question={null}
+                        did="I built forecasting and clustering models for data-centre energy demand, to manage tariff risk, carbon intensity and capacity planning."
+                        learned={null}
+                    />
+
+                    <Story
+                        class="lg:col-span-6 lg:col-start-3"
+                        context="BEng thesis, The University of Hong Kong, 2024"
+                        question={null}
+                        did="I modelled cross-border electricity trading with spatial-temporal graph neural networks: graph attention networks, STGCN and Transformers."
+                        learned={null}
+                    />
+                </div>
+            </section>
+
+            <section
+                id="writing"
+                aria-label="Open source and writing"
+                class="grid grid-cols-1 gap-y-16 pt-32 lg:grid-cols-12 lg:gap-x-8 lg:pt-52"
+            >
+                <div class="lg:col-span-6">
+                    <h2 class={H2_SMALL}>open source</h2>
+                    <ul class="mt-8">
+                        {openSource.map((p) => (
+                            <li class="grid grid-cols-[4.5rem_1fr] gap-x-4 border-t border-rule py-4">
+                                <span class="text-stone tabular-nums">
+                                    {years(p.time)}
+                                </span>
+                                <span>
+                                    <a href={p.link}>{p.title}</a>
+                                    <span class="block text-[0.9375rem] text-stone">
+                                        {p.organisation}
+                                    </span>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                <div class="lg:col-span-5 lg:col-start-8">
+                    <h2 class={H2_SMALL}>writing</h2>
+                    <p class="mt-8 border-t border-rule pt-4 text-stone">
+                        [Lemuel to add: two or three posts.]
+                    </p>
+                    <p class="mt-4">
+                        <a href="https://blog.lemuellee.com">
+                            All writing on my blog
+                        </a>
+                    </p>
+                </div>
+            </section>
+
+            <section
+                id="background"
+                aria-labelledby="bg-h"
+                class="grid grid-cols-1 gap-y-12 pt-28 lg:grid-cols-12 lg:gap-x-8 lg:pt-44"
+            >
+                <h2 id="bg-h" class:list={[H2_SMALL, 'lg:col-span-12']}>
+                    background
+                </h2>
+                {[
+                    // Brief by design: the full history is on /cv; all entries stay in data/cv.ts.
+                    { label: 'Experience', items: professional.slice(0, 3) },
+                    { label: 'Education', items: academia.slice(0, 2) }
+                ].map(({ label, items }, i) => (
+                    <div
+                        class:list={[
+                            'lg:col-span-5',
+                            { 'lg:col-start-8': i === 1 }
+                        ]}
+                    >
+                        <h3 class="text-[0.8125rem] font-semibold">{label}</h3>
+                        <ul class="mt-3">
+                            {items.map((e) => (
+                                <li class="grid grid-cols-[1fr_auto] gap-x-6 border-t border-rule py-3">
+                                    <span>
+                                        {e.title}
+                                        <span class="block text-[0.9375rem] text-stone">
+                                            {e.organisation}
+                                        </span>
+                                    </span>
+                                    <span class="text-[0.9375rem] text-stone tabular-nums">
+                                        {years(e.time)}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+                <p class="lg:col-span-12">
+                    <a href="/cv">Read the full CV</a>
+                </p>
+            </section>
         </div>
-        <CV />
-        <footer class="mt-60 border-t border-border py-6 flex flex-col sm:flex-row sm:justify-between gap-1 font-mono text-xs text-muted">
-            <p>&copy; {new Date().getFullYear()} Lemuel Lee</p>
-            <p>
+    </main>
+
+    <footer class="mt-40 px-6 pb-10 lg:px-12">
+        <div class="mx-auto flex max-w-[84rem] flex-col gap-3 border-t border-rule pt-6 text-[0.8125rem] text-stone sm:flex-row sm:justify-between">
+            <p>© {new Date().getFullYear()} Lemuel Lee</p>
+            <p class="flex flex-wrap gap-x-5 gap-y-1">
+                <a class="text-stone" href="mailto:lemuellee.kl@gmail.com">
+                    Email
+                </a>
+                <a class="text-stone" href="https://github.com/LemuelKL">
+                    GitHub
+                </a>
                 <a
+                    class="text-stone"
+                    href="https://www.linkedin.com/in/lemuelkl/"
+                >
+                    LinkedIn
+                </a>
+                <a
+                    class="text-stone"
                     href="https://github.com/LemuelKL/lemuellee.com"
-                    target="_blank"
                 >
                     Source
                 </a>
-                — built with Astro and Tailwind CSS
             </p>
-        </footer>
-    </div>
+        </div>
+    </footer>
 </BaseLayout>

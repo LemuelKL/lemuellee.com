@@ -1,0 +1,194 @@
+---
+// The living line: a brush-like stroke shaped by a year of GBP→HKD.
+// Rendered at build time; the browser refreshes the data, draws the line in
+// once, then lets it drift. Restlessness follows recent volatility.
+import { fetchFxAtBuild } from '../lib/fx.server';
+import {
+    stillSeries,
+    toPoints,
+    pathD,
+    wobble,
+    restlessness,
+    captionFor
+} from '../lib/fx';
+
+const W = 1000;
+const H = 200;
+const series = await fetchFxAtBuild();
+const values = (series ?? stillSeries).values;
+const points = toPoints(values, W, H);
+const amp = series ? restlessness(series.values) : 0.15;
+const [lx, ly] = points.at(-1)!;
+const sparkTop = ((ly + wobble(lx, H, amp, 0)) / H) * 100;
+---
+
+<figure
+    class="living-line"
+    data-living-line
+    data-series={JSON.stringify(series)}
+>
+    <div class="pr-6 lg:pr-12">
+        <div class="relative">
+            <svg
+                viewBox={`0 0 ${W} ${H}`}
+                preserveAspectRatio="none"
+                class="ll-svg block w-full h-[18vh] min-h-28 max-h-52 overflow-visible"
+                aria-hidden="true"
+            >
+                <path class="ll-main" d={pathD(points, H, amp, 0)}></path>
+                <path class="ll-hair" d={pathD(points, H, amp, 0, 5)}></path>
+                <path
+                    class="ll-hair ll-hair-2"
+                    d={pathD(points, H, amp, 0, -4)}
+                ></path>
+            </svg>
+            <span class="ll-spark" data-spark style={`top:${sparkTop}%`}></span>
+        </div>
+    </div>
+    <figcaption data-caption class="ll-caption">
+        {captionFor(series)}
+    </figcaption>
+</figure>
+
+<style>
+    .living-line path {
+        fill: none;
+        stroke: var(--color-paper);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+    }
+    /* Drawn in once, left to right, by widening a clip. */
+    .ll-svg {
+        clip-path: inset(-30% 100% -30% 0);
+        animation: ll-draw 2.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+    }
+    .ll-main {
+        stroke-width: 4.5px;
+    }
+    .ll-hair {
+        stroke-width: 1.4px;
+        stroke-opacity: 0.4;
+        opacity: 0;
+        animation: ll-fade 1.2s ease 2.4s forwards;
+    }
+    .ll-hair-2 {
+        stroke-width: 1px;
+        stroke-opacity: 0.28;
+    }
+    .ll-spark {
+        position: absolute;
+        right: 0;
+        width: 11px;
+        height: 11px;
+        margin: -5.5px -5.5px 0 0;
+        border-radius: 50%;
+        background: var(--color-star);
+        opacity: 0;
+        animation: ll-fade 0.6s ease 2.9s forwards;
+    }
+    .ll-caption {
+        margin-top: 1rem;
+        margin-left: auto;
+        padding-inline: 1.5rem;
+        max-width: calc(34ch + 3rem);
+        text-align: right;
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        color: var(--color-mist);
+    }
+    @media (min-width: 1024px) {
+        .ll-caption {
+            padding-inline: 3rem;
+            max-width: calc(34ch + 6rem);
+        }
+    }
+    @keyframes ll-draw {
+        to {
+            clip-path: inset(-30% 0 -30% 0);
+        }
+    }
+    @keyframes ll-fade {
+        to {
+            opacity: 1;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .ll-svg,
+        .ll-hair,
+        .ll-spark {
+            animation: none;
+            clip-path: none;
+            opacity: 1;
+        }
+    }
+</style>
+
+<script>
+    import {
+        fetchFx,
+        stillSeries,
+        toPoints,
+        pathD,
+        wobble,
+        restlessness,
+        captionFor,
+        type FxSeries
+    } from '../lib/fx';
+
+    const W = 1000;
+    const H = 200;
+    const root = document.querySelector<HTMLElement>('[data-living-line]');
+
+    if (root) {
+        const [main, hair, hair2] = root.querySelectorAll('path');
+        const spark = root.querySelector<HTMLElement>('[data-spark]')!;
+        const caption = root.querySelector<HTMLElement>('[data-caption]')!;
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+        let series: FxSeries | null = JSON.parse(root.dataset.series ?? 'null');
+        let points = toPoints((series ?? stillSeries).values, W, H);
+        let amp = series ? restlessness(series.values) : 0.15;
+        let phase = 0;
+        let visible = true;
+
+        const draw = () => {
+            main.setAttribute('d', pathD(points, H, amp, phase));
+            hair.setAttribute('d', pathD(points, H, amp, phase, 5));
+            hair2.setAttribute('d', pathD(points, H, amp, phase, -4));
+            const [x, y] = points.at(-1)!;
+            spark.style.top = `${((y + wobble(x, H, amp, phase)) / H) * 100}%`;
+        };
+
+        // Refresh with the latest rates if the build's copy is stale.
+        fetchFx().then((fresh) => {
+            if (!fresh || fresh.dates.at(-1) === series?.dates.at(-1)) return;
+            series = fresh;
+            points = toPoints(fresh.values, W, H);
+            amp = restlessness(fresh.values);
+            caption.textContent = captionFor(fresh);
+            draw();
+        });
+
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+        }).observe(root);
+
+        const still = () =>
+            reduce.matches ||
+            !visible ||
+            document.hidden ||
+            document.documentElement.dataset.motion === 'paused';
+
+        let last = performance.now();
+        const tick = (now: number) => {
+            if (!still()) {
+                phase += ((now - last) / 1000) * 0.22;
+                draw();
+            }
+            last = now;
+            requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }
+</script>
