@@ -24,6 +24,19 @@
 }
 
 @layer base {
+    /* A pencil-thin scrollbar on a clear track. */
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--color-stone) 55%, transparent)
+            transparent;
+    }
+
+    /* The custom cursor (Cursor.astro) replaces the system one. */
+    html.has-cursor,
+    html.has-cursor * {
+        cursor: none;
+    }
+
     :root {
         color: var(--color-ink);
         background-color: var(--color-paper);
@@ -77,4 +90,24 @@
         'opsz' 144,
         'SOFT' 100;
     letter-spacing: -0.015em;
+}
+
+/* Safari has no scrollbar-color yet. */
+@supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+        width: 9px;
+        height: 9px;
+    }
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        border-radius: 9px;
+        background: color-mix(in srgb, var(--color-stone) 55%, transparent)
+            padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--color-ink);
+    }
 }

@@ -1,7 +1,7 @@
 ---
 // A painting hung beside a short note, like a wall label. The painting comes
 // first in source order, so on mobile it reads painting, then note.
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { Artwork } from '../data/art';
 
 interface Props {
@@ -18,6 +18,8 @@ const widths = [
     ...[480, 800, 1200].filter((w) => w < art.image.width),
     art.image.width
 ];
+// Full-size copy for the cursor loupe, fetched only when first hovered.
+const loupe = await getImage({ src: art.image, width: art.image.width });
 ---
 
 <div class="grid grid-cols-1 gap-y-8 lg:grid-cols-12 lg:gap-x-8">
@@ -25,6 +27,7 @@ const widths = [
         <Image
             src={art.image}
             alt=""
+            data-loupe={loupe.src}
             widths={widths}
             sizes={sizes}
             class="block h-auto w-full"

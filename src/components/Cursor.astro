@@ -1,0 +1,147 @@
+---
+// A quiet cursor: a point of ink that opens into a ring over anything
+// clickable, and into a loupe over paintings marked with data-loupe.
+// Only for fine pointers; touch and keyboard use are untouched.
+---
+
+<div class="cursor" data-cursor aria-hidden="true">
+    <span class="cursor-mark"></span>
+</div>
+
+<style>
+    .cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 100;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        --c: var(--color-ink);
+    }
+    .cursor.is-on {
+        opacity: 1;
+    }
+    .cursor.is-dark {
+        --c: var(--color-paper);
+    }
+    .cursor-mark {
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        translate: -50% -50%;
+        border-radius: 50%;
+        background-color: var(--c);
+        background-repeat: no-repeat;
+        border: 0 solid var(--c);
+        transition:
+            width 0.25s cubic-bezier(0.3, 0, 0.2, 1),
+            height 0.25s cubic-bezier(0.3, 0, 0.2, 1),
+            background-color 0.2s ease,
+            border-width 0.2s ease;
+    }
+    .cursor[data-state='link'] .cursor-mark {
+        width: 34px;
+        height: 34px;
+        background-color: transparent;
+        border-width: 1px;
+    }
+    .cursor[data-state='loupe'] .cursor-mark {
+        width: 168px;
+        height: 168px;
+        background-color: var(--color-paper);
+        border-width: 3px;
+        border-color: var(--color-paper);
+        box-shadow:
+            0 0 0 1px color-mix(in srgb, var(--color-ink) 30%, transparent),
+            0 8px 24px -8px
+                color-mix(in srgb, var(--color-ink) 45%, transparent);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .cursor,
+        .cursor-mark {
+            transition: none;
+        }
+    }
+</style>
+
+<script>
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    const cursor = document.querySelector<HTMLElement>('[data-cursor]');
+    const mark = cursor?.querySelector<HTMLElement>('.cursor-mark');
+
+    /** Magnification of the loupe. */
+    const ZOOM = 2.4;
+    const CLICKABLE = 'a, button, [role="slider"], summary, label';
+
+    if (cursor && mark && fine.matches) {
+        document.documentElement.classList.add('has-cursor');
+
+        let x = -100;
+        let y = -100;
+        let painting: HTMLImageElement | null = null;
+        let frame = 0;
+
+        const loupeSize = () => mark.offsetWidth || 168;
+
+        const paintLoupe = () => {
+            if (!painting) return;
+            const box = painting.getBoundingClientRect();
+            const r = loupeSize() / 2 - 3;
+            mark.style.backgroundSize = `${box.width * ZOOM}px ${box.height * ZOOM}px`;
+            mark.style.backgroundPosition = `${-(x - box.left) * ZOOM + r}px ${-(y - box.top) * ZOOM + r}px`;
+        };
+
+        // Work out what is under the pointer: dark ground, link, painting.
+        const sense = (el: Element | null) => {
+            const img =
+                el?.closest<HTMLImageElement>('img[data-loupe]') ?? null;
+            const state = img
+                ? 'loupe'
+                : el?.closest(CLICKABLE)
+                  ? 'link'
+                  : 'dot';
+            cursor.dataset.state = state;
+            cursor.classList.toggle(
+                'is-dark',
+                !img && !!el?.closest('[data-opening]')
+            );
+            if (img !== painting) {
+                painting = img;
+                mark.style.backgroundImage = img
+                    ? `url("${img.dataset.loupe || img.currentSrc}")`
+                    : '';
+            }
+            paintLoupe();
+        };
+
+        const place = () => {
+            frame = 0;
+            cursor.style.translate = `${x}px ${y}px`;
+            paintLoupe();
+        };
+
+        addEventListener(
+            'pointermove',
+            (e) => {
+                if (e.pointerType !== 'mouse') return;
+                x = e.clientX;
+                y = e.clientY;
+                cursor.classList.add('is-on');
+                if (!frame) frame = requestAnimationFrame(place);
+            },
+            { passive: true }
+        );
+        addEventListener('pointerover', (e) => sense(e.target as Element));
+        // Scrolling moves the page under a still pointer.
+        addEventListener(
+            'scroll',
+            () => sense(document.elementFromPoint(x, y)),
+            { passive: true }
+        );
+        document.addEventListener('pointerleave', () =>
+            cursor.classList.remove('is-on')
+        );
+        addEventListener('blur', () => cursor.classList.remove('is-on'));
+    }
+</script>
