@@ -6,8 +6,8 @@ import darkMountain from '../assets/art/dark-mountain.jpg';
 import shoes from '../assets/art/shoes.jpg';
 import millinery from '../assets/art/millinery.jpg';
 import apples from '../assets/art/apples.jpg';
-import grandeJatte from '../assets/art/grande-jatte.jpg';
-import appleSeller from '../assets/art/apple-seller.jpg';
+import sunflowers from '../assets/art/sunflowers.jpg';
+import asparagus from '../assets/art/asparagus.jpg';
 
 /**
  * Every image here was checked as public domain / CC0 on the museum's own
@@ -97,20 +97,20 @@ export const applesArt: Artwork = {
     source: met(435866)
 };
 
-export const grandeJatteArt: Artwork = {
-    image: grandeJatte,
-    artist: 'Georges Seurat',
-    title: 'Study for “A Sunday on La Grande Jatte”',
-    date: '1884',
+export const sunflowersArt: Artwork = {
+    image: sunflowers,
+    artist: 'Vincent van Gogh',
+    title: 'Sunflowers',
+    date: '1887',
     museum: MET,
-    source: met(437658)
+    source: met(436524)
 };
 
-export const appleSellerArt: Artwork = {
-    image: appleSeller,
-    artist: 'Pierre-Auguste Renoir',
-    title: 'The Apple Seller',
-    date: 'c. 1890',
+export const asparagusArt: Artwork = {
+    image: asparagus,
+    artist: 'Philippe Rousseau',
+    title: 'Still Life with Asparagus',
+    date: 'c. 1880',
     museum: 'Cleveland Museum of Art',
-    source: 'https://www.clevelandart.org/art/1958.47'
+    source: 'https://www.clevelandart.org/art/1980.284'
 };
