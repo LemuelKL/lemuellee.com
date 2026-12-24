@@ -1,0 +1,145 @@
+---
+// A slim masthead that slides in once the opening has scrolled away: the name
+// takes you back to the top, and the section links mark where you are. Hidden
+// while the opening's own menu is in view, and without JavaScript.
+import { sections, cv } from '../data/nav';
+
+const links = [...sections, cv];
+---
+
+<div class="masthead px-6 lg:px-12 print:hidden" data-masthead>
+    <div class="mx-auto flex max-w-[84rem] items-baseline justify-between gap-4 sm:gap-6">
+        <a class="masthead-name" href="#top">
+            lemuel lee
+        </a>
+        <nav aria-label="Sections" class="max-[359px]:hidden">
+            <ul class="flex gap-3 text-[0.9375rem] sm:gap-6">
+                {links.map((l) => (
+                    <li>
+                        <a class="masthead-link" href={l.href}>
+                            {l.label}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<style>
+    .masthead {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 50;
+        padding-block: 0.75rem;
+        background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--color-rule);
+        opacity: 0;
+        translate: 0 -0.5rem;
+        visibility: hidden;
+        transition:
+            opacity 0.3s ease,
+            translate 0.3s ease,
+            visibility 0s linear 0.3s;
+    }
+    .masthead.is-on {
+        opacity: 1;
+        translate: 0 0;
+        visibility: visible;
+        transition:
+            opacity 0.3s ease,
+            translate 0.3s ease;
+    }
+    .masthead-name {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-weight: 350;
+        font-variation-settings: 'SOFT' 100;
+        font-size: 1.25rem;
+        white-space: nowrap;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: var(--color-ink);
+        text-decoration-line: none;
+    }
+    @media (min-width: 640px) {
+        .masthead-name {
+            font-size: 1.5rem;
+        }
+    }
+    .masthead-link {
+        color: var(--color-stone);
+        text-decoration-line: none;
+    }
+    .masthead-link:hover,
+    .masthead-link[aria-current] {
+        color: var(--color-ink);
+    }
+    .masthead-link[aria-current] {
+        text-decoration-line: underline;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .masthead,
+        .masthead.is-on {
+            translate: none;
+            transition: none;
+        }
+    }
+</style>
+
+<script>
+    const masthead = document.querySelector<HTMLElement>('[data-masthead]');
+    const opening = document.querySelector('[data-opening]');
+
+    if (masthead && opening) {
+        // Show once the opening is all but gone: less than the masthead's
+        // own height of it left. (Exactly gone is not enough: the About link
+        // lands with the opening's edge on the top of the screen.)
+        new IntersectionObserver(
+            ([entry]) =>
+                masthead.classList.toggle('is-on', !entry.isIntersecting),
+            { rootMargin: '-64px 0px 0px 0px' }
+        ).observe(opening);
+
+        // The current section is the last whose heading has risen past 40%
+        // of the screen. A section without a link (the paintings) marks
+        // nothing, so the mark clears between About and Now.
+        const links = new Map(
+            [...masthead.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+                .filter((a) => a.hash.length > 1 && a.hash !== '#top')
+                .map((a) => [a.hash.slice(1), a])
+        );
+        const sections = [
+            ...document.querySelectorAll<HTMLElement>('main section')
+        ];
+        const LINE = 0.4;
+
+        let frame = 0;
+        const mark = () => {
+            frame = 0;
+            const line = innerHeight * LINE;
+            const atEnd =
+                innerHeight + scrollY >=
+                document.documentElement.scrollHeight - 2;
+            let current: string | null = null;
+            for (const s of sections) {
+                const top = (s.querySelector('h2') ?? s).getBoundingClientRect()
+                    .top;
+                if (top <= line) current = s.id || null;
+            }
+            if (atEnd) current = sections.at(-1)?.id || current;
+            for (const [id, a] of links) {
+                if (id === current) a.setAttribute('aria-current', 'location');
+                else a.removeAttribute('aria-current');
+            }
+        };
+        const schedule = () => {
+            if (!frame) frame = requestAnimationFrame(mark);
+        };
+        addEventListener('scroll', schedule, { passive: true });
+        addEventListener('resize', schedule, { passive: true });
+        mark();
+    }
+</script>

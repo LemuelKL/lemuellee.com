@@ -1,0 +1,32 @@
+---
+// Not found: an empty frame on the wall, labelled like the paintings.
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+    title="Not found · Lemuel Lee"
+    description="There is nothing at this address."
+>
+    <main class="flex min-h-svh items-center justify-center px-6 py-16">
+        <div class="grid w-full max-w-[44rem] grid-cols-1 gap-y-8 sm:grid-cols-[3fr_2fr] sm:items-end sm:gap-x-10">
+            <figure>
+                <div
+                    class="aspect-[4/5] w-full border border-rule"
+                    role="img"
+                    aria-label="An empty frame"
+                ></div>
+                <figcaption class="mt-3 text-[0.8125rem] leading-snug text-stone">
+                    Unknown, <i>Untitled</i>, 404.
+                </figcaption>
+            </figure>
+            <div class="space-y-5">
+                <h1 class="display text-3xl leading-[1.15] lg:text-4xl">
+                    Nothing hangs here.
+                </h1>
+                <p>
+                    <a href="/">Back to lemuel lee</a>
+                </p>
+            </div>
+        </div>
+    </main>
+</BaseLayout>
