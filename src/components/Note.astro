@@ -26,11 +26,11 @@ const loupe = await getImage({ src: art.image, width: art.image.width });
     <figure class:list={['lg:row-start-1', figure]}>
         <Image
             src={art.image}
-            alt=""
+            alt={art.alt ?? ''}
             data-loupe={loupe.src}
             widths={widths}
             sizes={sizes}
-            class="block h-auto w-full"
+            class="painting block h-auto w-full"
         />
         <figcaption class="mt-3 text-[0.8125rem] leading-snug text-stone">
             {art.artist}, <i>{art.title}</i>, {art.date}.
@@ -41,7 +41,7 @@ const loupe = await getImage({ src: art.image, width: art.image.width });
     </figure>
     <p
         class:list={[
-            'display text-3xl leading-[1.15] lg:row-start-1 lg:text-4xl',
+            'display text-3xl leading-[1.15] text-balance lg:row-start-1 lg:text-4xl',
             text
         ]}
     >

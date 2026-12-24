@@ -21,7 +21,6 @@
     --color-chalk: #fafaf7; /* light marks on dark ground, either theme */
     --color-night: #1f3350; /* opening field only */
     --color-mist: #c9d6df; /* small text on night, 8.6:1 */
-    --color-star: #e9c46a; /* the spark at the end of the line, only */
 
     /* Used by the CV page (it overrides accent locally). */
     --color-accent: var(--color-dusk);

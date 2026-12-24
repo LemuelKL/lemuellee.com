@@ -1,22 +1,22 @@
 ---
-// Full-screen opening: four public-domain paintings cross-fade slowly behind
-// the living line and the name. One button pauses all motion on the page.
+// Full-screen opening: five public-domain paintings cross-fade slowly behind
+// the name. Their wall label sits just below, like the captions further down
+// the page, so the first screen is only the painting, the name and the menu;
+// scrolling finds the label, with buttons to pause the cross-fade and dim the
+// lights. The paintings are shown near full strength, darkened only where
+// text sits.
 import { Image } from 'astro:assets';
 import { openingArt } from '../data/art';
-import LivingLine from './LivingLine.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { sections, cv, email } from '../data/nav';
 
-const links = [
-    { label: 'About', href: '#about' },
-    { label: 'Affiliations', href: '#affiliations' },
-    { label: 'CV', href: '/cv' },
-    { label: 'Email', href: 'mailto:lemuellee.kl@gmail.com' }
-];
+const links = [...sections, cv, email];
 
 const widthsFor = (w: number) => [...[960, 1440, 1920].filter((x) => x < w), w];
 ---
 
 <header
-    class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-night text-paper"
+    class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-night text-chalk"
     data-opening
 >
     <div class="absolute inset-0 -z-10" aria-hidden="true">
@@ -33,33 +33,12 @@ const widthsFor = (w: number) => [...[960, 1440, 1920].filter((x) => x < w), w];
                 data-art
             />
         ))}
-        <div class="absolute inset-0 bg-night/55"></div>
+        <div class="scrim absolute inset-0"></div>
     </div>
 
-    <div class="flex flex-col-reverse gap-4 px-6 pt-5 text-[0.8125rem] sm:flex-row sm:items-start sm:justify-between sm:gap-8 lg:px-12 lg:pt-8">
-        <div class="max-w-[40ch]">
-            <div class="grid">
-                {openingArt.map((art, i) => (
-                    <p
-                        class:list={['credit', { 'is-active': i === 0 }]}
-                        data-credit
-                    >
-                        {art.artist}, <i>{art.title}</i>, {art.date}.{' '}
-                        <a href={art.source}>{art.museum}</a>
-                    </p>
-                ))}
-            </div>
-            <button
-                type="button"
-                class="motion-toggle mt-2"
-                aria-pressed="false"
-                data-motion-toggle
-            >
-                Pause motion
-            </button>
-        </div>
+    <div class="flex justify-end px-6 pt-5 lg:px-12 lg:pt-8">
         <nav aria-label="Main">
-            <ul class="flex gap-5 lg:gap-8">
+            <ul class="flex flex-wrap justify-end gap-x-5 gap-y-1 text-base lg:gap-x-9 lg:text-lg">
                 {links.map((l) => (
                     <li>
                         <a class="nav-link" href={l.href}>
@@ -71,17 +50,40 @@ const widthsFor = (w: number) => [...[960, 1440, 1920].filter((x) => x < w), w];
         </nav>
     </div>
 
-    <div class="mt-[9vh] px-0 lg:mt-[11vh]">
-        <LivingLine />
-    </div>
-
-    <div class="mt-auto flex flex-col gap-5 px-6 pb-8 pt-12 lg:flex-row lg:items-end lg:justify-between lg:px-12 lg:pb-12">
+    <div class="mt-auto px-6 pb-8 pt-12 lg:px-12 lg:pb-12">
         <h1 class="name">lemuel lee</h1>
-        <p class="max-w-[22ch] text-lg leading-snug lg:pb-5">
-            Hong Kong, London.
-        </p>
     </div>
 </header>
+
+<!-- The wall label, under the picture like every other caption. -->
+<div class="px-6 lg:px-12">
+    <div class="mx-auto mt-3 flex max-w-[84rem] flex-col gap-x-8 gap-y-1.5 text-[0.8125rem] leading-snug text-stone sm:flex-row sm:items-baseline sm:justify-between">
+        <div class="grid">
+            {openingArt.map((art, i) => (
+                <p
+                    class:list={['credit', { 'is-active': i === 0 }]}
+                    data-credit
+                >
+                    {art.artist}, <i>{art.title}</i>, {art.date}.{' '}
+                    <a class="text-stone" href={art.source}>
+                        {art.museum}
+                    </a>
+                </p>
+            ))}
+        </div>
+        <div class="flex shrink-0 gap-x-4">
+            <button
+                type="button"
+                class="text-button motion-toggle"
+                aria-pressed="false"
+                data-motion-toggle
+            >
+                Pause motion
+            </button>
+            <ThemeToggle />
+        </div>
+    </div>
+</div>
 
 <style>
     .opening-art {
@@ -96,19 +98,43 @@ const widthsFor = (w: number) => [...[960, 1440, 1920].filter((x) => x < w), w];
     .opening-art.is-active {
         opacity: 1;
     }
+    /* A light veil over the whole painting, deepening behind the menu at the
+       top and the name at the bottom, so text stays legible on the brightest
+       canvases while the rest of the picture shows through. */
+    .scrim {
+        --veil: var(--color-night);
+        background:
+            linear-gradient(
+                to bottom,
+                color-mix(in srgb, var(--veil) 60%, transparent),
+                transparent 24%
+            ),
+            linear-gradient(
+                to top,
+                color-mix(in srgb, var(--veil) 72%, transparent),
+                transparent 55%
+            ),
+            color-mix(in srgb, var(--veil) 12%, transparent);
+    }
+    /* The old label fades out, then the new one fades in as the painting
+       settles, so the two never overlap. Visibility follows opacity, keeping
+       hidden labels' links out of reach. */
     .credit {
         grid-area: 1 / 1;
         opacity: 0;
-        transition: opacity 1.2s ease;
         visibility: hidden;
+        transition:
+            opacity 1.1s ease-in-out,
+            visibility 0s linear 1.1s;
     }
     .credit.is-active {
         opacity: 1;
         visibility: visible;
+        transition:
+            opacity 1.6s ease-in-out 1.1s,
+            visibility 0s linear 1.1s;
     }
-    .credit a,
-    .nav-link,
-    .motion-toggle {
+    .nav-link {
         color: inherit;
         text-decoration-color: color-mix(
             in srgb,
@@ -116,17 +142,17 @@ const widthsFor = (w: number) => [...[960, 1440, 1920].filter((x) => x < w), w];
             transparent
         );
     }
+    /* The menu leads: larger, a touch heavier, with a soft shadow so it holds
+       on light passages of paint. */
     .nav-link {
+        font-weight: 500;
+        letter-spacing: 0.005em;
         text-decoration-line: none;
+        text-underline-offset: 0.25em;
+        text-shadow: 0 1px 14px rgb(0 0 0 / 0.35);
     }
     .nav-link:hover {
         text-decoration-line: underline;
-    }
-    .motion-toggle {
-        cursor: pointer;
-        text-decoration-line: underline;
-        text-underline-offset: 0.2em;
-        opacity: 0.85;
     }
     .name {
         font-family: var(--font-display);
@@ -155,10 +181,11 @@ const widthsFor = (w: number) => [...[960, 1440, 1920].filter((x) => x < w), w];
     if (root) {
         const html = document.documentElement;
         const arts = [...root.querySelectorAll<HTMLElement>('[data-art]')];
+        // The label and its buttons sit below the opening, outside root.
         const credits = [
-            ...root.querySelectorAll<HTMLElement>('[data-credit]')
+            ...document.querySelectorAll<HTMLElement>('[data-credit]')
         ];
-        const toggle = root.querySelector<HTMLButtonElement>(
+        const toggle = document.querySelector<HTMLButtonElement>(
             '[data-motion-toggle]'
         )!;
         const reduce = matchMedia('(prefers-reduced-motion: reduce)');
