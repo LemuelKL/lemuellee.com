@@ -1,8 +1,12 @@
 /* Tailwind is already loaded globally via BaseHead; only CV overrides here. */
 
 @layer base {
+    /* The sheets are paper in either theme, so they look right on a dark
+       desk and print the same. color-scheme keeps any theme colour inside
+       them on its day value. */
     .page-cv {
         --color-accent: #03045e;
+        color-scheme: light;
     }
 
     /* Plain black links for print; utilities like `underline` still apply. */
@@ -19,7 +23,58 @@
     @apply relative after:absolute after:left-0 after:bottom-[-12px] after:w-full after:h-[1px] after:bg-gray-200;
 } */
 
-::selection {
-    color: var(--color-secondary);
-    background-color: var(--color-primary);
+/* The name in the home page's Fraunces: the one tie between CV and site. */
+.cv-name {
+    font-family: var(--font-display);
+    font-weight: 350;
+    font-variation-settings:
+        'opsz' 144,
+        'SOFT' 50;
+    font-size: 2.5rem;
+    line-height: 1;
+    letter-spacing: -0.015em;
+}
+
+/* The way home, above the sheets. */
+.cv-home {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-variation-settings:
+        'opsz' 144,
+        'SOFT' 100;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--color-ink);
+    text-decoration-line: none;
+}
+.cv-home:hover {
+    text-decoration-line: underline;
+}
+
+@media screen {
+    body:has(.page-cv) {
+        padding-bottom: 2.5rem;
+    }
+}
+
+/* Each sheet is exactly one A4 page: no browser margins, and no screen
+   border (unlayered, so it beats the `border` utility). */
+@media print {
+    @page {
+        size: A4;
+        margin: 0;
+    }
+    .page-cv {
+        border: 0;
+    }
+    .page-cv + .page-cv {
+        break-before: page;
+    }
+}
+
+/* Ink on chalk, as before; fixed, since the sheets never change. */
+.page-cv ::selection {
+    color: var(--color-chalk);
+    background-color: #1c1f22;
 }
