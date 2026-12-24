@@ -7,7 +7,7 @@ import { sections, cv } from '../data/nav';
 const links = [...sections, cv];
 ---
 
-<div class="masthead px-6 lg:px-12 print:hidden" data-masthead>
+<div class="masthead gutter-6 lg:gutter-12 print:hidden" data-masthead>
     <div class="mx-auto flex max-w-[84rem] items-baseline justify-between gap-4 sm:gap-6">
         <a class="masthead-name" href="#top">
             lemuel lee
@@ -31,26 +31,34 @@ const links = [...sections, cv];
         position: fixed;
         inset: 0 0 auto;
         z-index: 50;
-        padding-block: 0.75rem;
+        /* The frosted bar runs up under the status bar; its text starts
+           below it. */
+        padding-block: calc(0.75rem + env(safe-area-inset-top)) 0.75rem;
         background: color-mix(in srgb, var(--color-paper) 88%, transparent);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--color-rule);
+        /* Out of the page while hidden, not merely invisible: Safari on
+           iPhone colours its status bar from a bar pinned to the top edge,
+           so an unseen one would paint the strip above the opening paper. */
+        display: none;
         opacity: 0;
         translate: 0 -0.5rem;
-        visibility: hidden;
         transition:
             opacity 0.3s ease,
             translate 0.3s ease,
-            visibility 0s linear 0.3s;
+            display 0.3s allow-discrete;
     }
     .masthead.is-on {
+        display: block;
         opacity: 1;
         translate: 0 0;
-        visibility: visible;
-        transition:
-            opacity 0.3s ease,
-            translate 0.3s ease;
+    }
+    @starting-style {
+        .masthead.is-on {
+            opacity: 0;
+            translate: 0 -0.5rem;
+        }
     }
     .masthead-name {
         font-family: var(--font-display);

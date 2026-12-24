@@ -19,7 +19,12 @@ const shareAlt =
 ---
 
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- viewport-fit=cover: draw under the notch or island, so the paintings
+     fill the screen. Text keeps clear with env(safe-area-inset-*). -->
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+/>
 <meta name="color-scheme" content="light dark" />
 
 <!-- Set the theme before first paint: the visitor's choice, else the system.
@@ -62,6 +67,12 @@ const shareAlt =
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="/site.webmanifest" />
 <meta name="theme-color" content="#1f3350" />
+<!-- Saved to the home screen (the manifest asks for standalone), the page
+     runs up behind the clock and the island, and the painting fills them. -->
+<meta
+    name="apple-mobile-web-app-status-bar-style"
+    content="black-translucent"
+/>
 
 <!-- Open Graph / Twitter -->
 <meta property="og:type" content="website" />

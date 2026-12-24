@@ -128,6 +128,21 @@
         );
 }
 
+/* Side padding that clears the camera cut-out. The page is drawn edge to edge
+   (viewport-fit=cover), so a phone held sideways puts its notch or island
+   over one edge. gutter-6 is px-6 wherever that edge is clear, and just wide
+   enough to clear the cut-out where it is not; never the two added. */
+@utility gutter-* {
+    padding-left: max(
+        calc(var(--spacing) * --value(integer)),
+        env(safe-area-inset-left)
+    );
+    padding-right: max(
+        calc(var(--spacing) * --value(integer)),
+        env(safe-area-inset-right)
+    );
+}
+
 /* A button that reads as a quiet link, in its surrounding colour. */
 .text-button {
     cursor: pointer;

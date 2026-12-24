@@ -36,7 +36,9 @@ const widthsFor = (w: number) => [...[960, 1440, 1920].filter((x) => x < w), w];
         <div class="scrim absolute inset-0"></div>
     </div>
 
-    <div class="flex justify-end px-6 pt-5 lg:px-12 lg:pt-8">
+    <!-- The painting fills the screen, under the notch or island too; the
+         menu and the name keep their usual distance from the safe area. -->
+    <div class="flex justify-end gutter-6 pt-[calc(1.25rem+env(safe-area-inset-top))] lg:gutter-12 lg:pt-[calc(2rem+env(safe-area-inset-top))]">
         <nav aria-label="Main">
             <ul class="flex flex-wrap justify-end gap-x-5 gap-y-1 text-base lg:gap-x-9 lg:text-lg">
                 {links.map((l) => (
@@ -50,13 +52,13 @@ const widthsFor = (w: number) => [...[960, 1440, 1920].filter((x) => x < w), w];
         </nav>
     </div>
 
-    <div class="mt-auto px-6 pb-8 pt-12 lg:px-12 lg:pb-12">
+    <div class="mt-auto gutter-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-12 lg:gutter-12 lg:pb-[max(3rem,env(safe-area-inset-bottom))]">
         <h1 class="name">lemuel lee</h1>
     </div>
 </header>
 
 <!-- The wall label, under the picture like every other caption. -->
-<div class="px-6 lg:px-12">
+<div class="gutter-6 lg:gutter-12">
     <div class="mx-auto mt-3 flex max-w-[84rem] flex-col gap-x-8 gap-y-1.5 text-[0.8125rem] leading-snug text-stone sm:flex-row sm:items-baseline sm:justify-between">
         <div class="grid">
             {openingArt.map((art, i) => (
