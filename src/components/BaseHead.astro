@@ -14,6 +14,35 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+
+<!-- Set the theme before first paint: the visitor's choice, else the system.
+     Follows system changes, and choices made in other tabs. -->
+<script is:inline>
+    (() => {
+        const root = document.documentElement;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const chosen = () => {
+            try {
+                return localStorage.getItem('theme');
+            } catch {
+                return null;
+            }
+        };
+        const apply = () => {
+            const theme = chosen();
+            root.dataset.theme =
+                theme === 'light' || theme === 'dark'
+                    ? theme
+                    : system.matches
+                      ? 'dark'
+                      : 'light';
+        };
+        apply();
+        system.addEventListener('change', apply);
+        addEventListener('storage', (e) => e.key === 'theme' && apply());
+    })();
+</script>
 
 <title>{title}</title>
 <meta name="description" content={description} />

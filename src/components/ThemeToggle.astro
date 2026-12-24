@@ -1,0 +1,45 @@
+---
+// "Lights down" for the night theme, "Lights up" for the day. Both labels are
+// rendered and CSS shows the right one, so there is no flash of the wrong
+// label. Choosing what the system already prefers forgets the choice, so the
+// page follows the system again.
+interface Props {
+    class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<button
+    type="button"
+    class:list={['text-button theme-toggle', className]}
+    data-theme-toggle
+>
+    <span class="when-light">Lights down</span>
+    <span class="when-dark">Lights up</span>
+</button>
+
+<script>
+    const root = document.documentElement;
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+    const setTheme = (next: 'light' | 'dark') => {
+        try {
+            if (next === (system.matches ? 'dark' : 'light'))
+                localStorage.removeItem('theme');
+            else localStorage.setItem('theme', next);
+        } catch {
+            // Storage blocked: the choice lasts for this page only.
+        }
+        root.dataset.theme = next;
+    };
+
+    for (const button of document.querySelectorAll('[data-theme-toggle]')) {
+        button.addEventListener('click', () => {
+            const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            if (reduce.matches || !document.startViewTransition) setTheme(next);
+            else document.startViewTransition(() => setTheme(next));
+        });
+    }
+</script>

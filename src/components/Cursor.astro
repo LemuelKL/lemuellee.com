@@ -1,7 +1,8 @@
 ---
 // A quiet cursor: a point of ink that opens into a ring over anything
 // clickable, and into a loupe over paintings marked with data-loupe.
-// Only for fine pointers; touch and keyboard use are untouched.
+// Only for fine pointers; touch and keyboard use are untouched, and so is
+// anyone who has asked their system for more contrast.
 ---
 
 <div class="cursor" data-cursor aria-hidden="true">
@@ -22,8 +23,10 @@
     .cursor.is-on {
         opacity: 1;
     }
+    /* Over the opening, which stays dark in both themes. Elsewhere ink
+       already flips with the theme. */
     .cursor.is-dark {
-        --c: var(--color-paper);
+        --c: var(--color-chalk);
     }
     .cursor-mark {
         position: absolute;
@@ -52,10 +55,10 @@
         background-color: var(--color-paper);
         border-width: 3px;
         border-color: var(--color-paper);
+        /* The ring follows the theme; the shadow is always a shadow. */
         box-shadow:
             0 0 0 1px color-mix(in srgb, var(--color-ink) 30%, transparent),
-            0 8px 24px -8px
-                color-mix(in srgb, var(--color-ink) 45%, transparent);
+            0 8px 24px -8px rgb(0 0 0 / 0.45);
     }
     @media (prefers-reduced-motion: reduce) {
         .cursor,
@@ -67,6 +70,11 @@
 
 <script>
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    // Visitors who ask their system for more contrast often rely on their
+    // own (larger, bolder) cursor too: give it back. Followed live.
+    const plain = matchMedia(
+        '(prefers-contrast: more), (forced-colors: active)'
+    );
     const cursor = document.querySelector<HTMLElement>('[data-cursor]');
     const mark = cursor?.querySelector<HTMLElement>('.cursor-mark');
 
@@ -75,7 +83,15 @@
     const CLICKABLE = 'a, button, [role="slider"], summary, label';
 
     if (cursor && mark && fine.matches) {
-        document.documentElement.classList.add('has-cursor');
+        const apply = () => {
+            document.documentElement.classList.toggle(
+                'has-cursor',
+                !plain.matches
+            );
+            if (plain.matches) cursor.classList.remove('is-on');
+        };
+        apply();
+        plain.addEventListener('change', apply);
 
         let x = -100;
         let y = -100;
@@ -124,7 +140,7 @@
         addEventListener(
             'pointermove',
             (e) => {
-                if (e.pointerType !== 'mouse') return;
+                if (e.pointerType !== 'mouse' || plain.matches) return;
                 x = e.clientX;
                 y = e.clientY;
                 cursor.classList.add('is-on');

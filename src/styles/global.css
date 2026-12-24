@@ -3,16 +3,25 @@
 @import '@fontsource-variable/instrument-sans/index.css';
 @import 'tailwindcss';
 
-/* Quiet Gallery: a quiet museum page; the paintings bring the colour. */
+/* Quiet Gallery: a quiet museum page; the paintings bring the colour.
+   After hours (dark), the walls go deep blue-black and the paintings glow.
+
+   paper, ink, stone, dusk and rule are roles, not fixed colours: the page
+   ground, its text, captions, links and hairlines. Each is light-dark(day,
+   night) and follows `color-scheme`, which [data-theme] sets on the root.
+   chalk, night and mist never change: they belong to the opening,
+   which is dark in both themes. Contrast figures are day / night. */
 @theme {
-    --color-paper: #fafaf7;
-    --color-ink: #1c1f22; /* 15.8:1 on paper */
-    --color-stone: #6b7075; /* captions, 4.8:1 on paper */
-    --color-dusk: #2c4a7c; /* links, 8.5:1 on paper */
+    --color-paper: light-dark(#fafaf7, #11161f);
+    --color-ink: light-dark(#1c1f22, #e9e6de); /* 15.8:1 / 14.5:1 on paper */
+    --color-stone: light-dark(#6b7075, #8f979f); /* captions, 4.8:1 / 6.1:1 */
+    --color-dusk: light-dark(#2c4a7c, #a9bde0); /* links, 8.5:1 / 9.5:1 */
+    --color-rule: light-dark(#e2e2dc, #262d38);
+
+    --color-chalk: #fafaf7; /* light marks on dark ground, either theme */
     --color-night: #1f3350; /* opening field only */
     --color-mist: #c9d6df; /* small text on night, 8.6:1 */
     --color-star: #e9c46a; /* the spark at the end of the line, only */
-    --color-rule: #e2e2dc;
 
     /* Used by the CV page (it overrides accent locally). */
     --color-accent: var(--color-dusk);
@@ -24,6 +33,24 @@
 }
 
 @layer base {
+    /* Day or night: the inline script in BaseHead sets data-theme from the
+       visitor's choice, else the system. Without it, follow the system. */
+    :root {
+        color-scheme: light dark;
+    }
+    :root[data-theme='light'] {
+        color-scheme: light;
+    }
+    :root[data-theme='dark'] {
+        color-scheme: dark;
+    }
+    @media print {
+        :root,
+        :root[data-theme] {
+            color-scheme: light;
+        }
+    }
+
     /* A pencil-thin scrollbar on a clear track. */
     html {
         scrollbar-width: thin;
@@ -31,10 +58,12 @@
             transparent;
     }
 
-    /* The custom cursor (Cursor.astro) replaces the system one. */
+    /* The custom cursor (Cursor.astro) replaces the system one. Important,
+       since this sits in a layer and any unlayered `cursor: pointer` (the
+       toggles' styles) would otherwise win. */
     html.has-cursor,
     html.has-cursor * {
-        cursor: none;
+        cursor: none !important;
     }
 
     :root {
@@ -67,8 +96,8 @@
     }
 
     ::selection {
-        background: var(--color-night);
-        color: var(--color-paper);
+        background: light-dark(var(--color-night), var(--color-mist));
+        color: light-dark(var(--color-chalk), var(--color-night));
     }
 
     html {
@@ -90,6 +119,43 @@
         'opsz' 144,
         'SOFT' 100;
     letter-spacing: -0.015em;
+}
+
+/* At night, a hairline keeps dark grounds (Rousseau's asparagus) from
+   melting into the wall. By day the paper does that on its own. */
+@utility painting {
+    box-shadow: 0 0 0 1px
+        light-dark(
+            transparent,
+            color-mix(in srgb, var(--color-chalk) 9%, transparent)
+        );
+}
+
+/* A button that reads as a quiet link, in its surrounding colour. */
+.text-button {
+    cursor: pointer;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.text-button:hover {
+    text-decoration-color: currentColor;
+}
+
+/* "Lights down" / "Lights up" (ThemeToggle.astro). Each button holds both
+   labels; the theme shows one. Hidden until the theme is known. */
+:root:not([data-theme]) .theme-toggle,
+[data-theme='light'] .theme-toggle .when-dark,
+[data-theme='dark'] .theme-toggle .when-light {
+    display: none;
+}
+
+/* Switching themes dims or raises the lights rather than snapping. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.6s;
+    animation-timing-function: ease-in-out;
 }
 
 /* Safari has no scrollbar-color yet. */
